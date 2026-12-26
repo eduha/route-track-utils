@@ -1,14 +1,14 @@
-const got = require('got');
+const {ImportError, importTrack} = require('./importTrack');
 const {parseDocument} = require('htmlparser2');
 const {selectOne} = require('css-select');
 const {lineString, featureCollection} = require('@turf/helpers');
 
-module.exports = async link => {
+module.exports = importTrack('Strava', 'Без входа Strava показывает только картинку карты. Выгрузите GPX в Strava и откройте файл.', async (link, load) => {
   let name = 'strava';
   let {hostname} = new URL(link);
 
   if (hostname === 'strava.app.link') {
-    const {body} = await got(link);
+    const {body} = await load(link);
     const match = /(https:\/\/www\.strava\.com\/activities\/\d+)/.exec(body);
 
     if (match) {
@@ -24,7 +24,12 @@ module.exports = async link => {
     if (match) {
       url.pathname = match[1];
 
-      const {body} = await got(url.toString());
+      const {body, url: finalUrl} = await load(url.toString());
+
+      // Закрытые и несуществующие тренировки Strava перенаправляет на регистрацию или вход
+      if (/^\/(register|login)/.test(new URL(finalUrl).pathname)) {
+        throw new ImportError('Strava: тренировка не найдена или закрыта настройками приватности.', 404);
+      }
 
       const data = selectOne('div[data-react-props]', parseDocument(body))?.attribs['data-react-props'];
 
@@ -62,5 +67,5 @@ module.exports = async link => {
     }
   }
 
-  throw 'unsupported url';
-};
+  throw new ImportError('Strava: ссылка не поддерживается.', 400);
+});

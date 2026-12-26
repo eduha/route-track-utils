@@ -4,6 +4,7 @@ const {selectOne} = require('css-select');
 const FormData = require('form-data');
 const Crypto = require('crypto');
 const NodeCache = require('node-cache');
+const {ImportError} = require('./importTrack');
 
 const cache = new NodeCache({
   stdTTL: 3600,
@@ -18,7 +19,7 @@ module.exports = async (gpx_string) => {
       return cache.get(cid);
     }
 
-    const instance = got.extend({prefixUrl: 'https://www.gpsvisualizer.com'});
+    const instance = got.extend({prefixUrl: 'https://www.gpsvisualizer.com', timeout: {request: 60000}});
 
     const form = new FormData();
     form.append('submitted', 'Convert & add elevation');
@@ -53,6 +54,6 @@ module.exports = async (gpx_string) => {
   catch (e) {
     console.error(e);
 
-    throw 'can not get elevation data';
+    throw new ImportError('Не удалось получить высоты от GPSVisualizer. Попробуйте позже.', 502);
   }
 };

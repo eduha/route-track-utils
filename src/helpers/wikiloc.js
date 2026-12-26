@@ -1,12 +1,12 @@
-const got = require('got');
+const {ImportError, importTrack} = require('./importTrack');
 const {lineString, featureCollection} = require('@turf/helpers');
 const wkx = require('wkx');
 
-module.exports = async link => {
+module.exports = importTrack('Wikiloc', 'Скачайте GPX на сайте Wikiloc и откройте файл.', async (link, load) => {
   const url = new URL(link);
 
   if (/wikiloc\.com$/.test(url.hostname)) {
-    const {body} = await got(url.toString());
+    const {body} = await load(url.toString());
 
     for (let line of body.split('\n')) {
       if (line.includes('var mapData=')) {
@@ -32,7 +32,9 @@ module.exports = async link => {
         };
       }
     }
+
+    throw 'no data found';
   }
 
-  throw 'unsupported url';
-};
+  throw new ImportError('Wikiloc: ссылка не поддерживается.', 400);
+});

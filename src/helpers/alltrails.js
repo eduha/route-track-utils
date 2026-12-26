@@ -1,17 +1,17 @@
-const got = require('got');
+const {ImportError, importTrack} = require('./importTrack');
 const {parseDocument} = require('htmlparser2');
 const {selectOne} = require('css-select');
 const polyline = require('@mapbox/polyline');
 const {lineString, featureCollection} = require('@turf/helpers');
 
-module.exports = async link => {
+module.exports = importTrack('AllTrails', 'Выгрузите GPX на сайте AllTrails и откройте файл.', async (link, load) => {
   let name = 'alltrails';
 
   const url = new URL(link);
 
   if (url.hostname.replace(/^www\./, '') === 'alltrails.com') {
     if (/^\/explore\/map\//.test(url.pathname)) {
-      const {body} = await got(url.toString());
+      const {body} = await load(url.toString());
 
       const data = selectOne('div[data-react-class="SearchApp"][data-react-props]', parseDocument(body))?.attribs['data-react-props'];
 
@@ -47,5 +47,5 @@ module.exports = async link => {
     }
   }
 
-  throw 'unsupported url';
-};
+  throw new ImportError('AllTrails: ссылка не поддерживается.', 400);
+});

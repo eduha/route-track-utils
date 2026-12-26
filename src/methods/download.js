@@ -13,6 +13,7 @@ const elevation = require('../helpers/gpsvisualizer-elevation');
 const strava = require('../helpers/strava');
 const alltrails = require('../helpers/alltrails');
 const wikiloc = require('../helpers/wikiloc');
+const {ImportError} = require('../helpers/importTrack');
 const toGPX = require('togpx');
 const toKML = require('tokml');
 
@@ -126,6 +127,11 @@ module.exports = (req, res) => {
       return res.sendStatus(400);
     }
     catch (e) {
+      if (e instanceof ImportError) {
+        res.removeHeader('Content-Disposition');
+        return res.status(e.status).type('text').send(e.message);
+      }
+
       console.error(e);
       return res.sendStatus(500);
     }

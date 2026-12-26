@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<gpx version="1.1" creator="GPS Visualizer https://www.gpsvisualizer.com/" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd http://www.garmin.com/xmlschemas/TrackPointExtension/v2 http://www.garmin.com/xmlschemas/TrackPointExtensionv2.xsd http://www.garmin.com/xmlschemas/GpxExtensions/v3 http://www.garmin.com/xmlschemas/GpxExtensionsv3.xsd" xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v2" xmlns:gpxx="http://www.garmin.com/xmlschemas/GpxExtensions/v3">
+<trk>
+  <name>t</name>
+  <trkseg>
+    <trkpt lat="43.16" lon="76.95">
+      <ele>1312.0</ele>
+    </trkpt>
+    <trkpt lat="43.165" lon="76.955">
+      <ele>1274.0</ele>
+    </trkpt>
+    <trkpt lat="43.17" lon="76.96">
+      <ele>1345.0</ele>
+    </trkpt>
+    <trkpt lat="43.2" lon="76.97">
+      <ele>1087.0</ele>
+    </trkpt>
+  </trkseg>
+</trk>
+</gpx>
