@@ -1,5 +1,6 @@
 const got = require('got');
-const cheerio = require('cheerio');
+const {parseDocument} = require('htmlparser2');
+const {selectOne} = require('css-select');
 const polyline = require('@mapbox/polyline');
 const {lineString, featureCollection} = require('@turf/helpers');
 
@@ -12,9 +13,7 @@ module.exports = async link => {
     if (/^\/explore\/map\//.test(url.pathname)) {
       const {body} = await got(url.toString());
 
-      const $ = cheerio.load(body);
-
-      const data = $('div[data-react-class="SearchApp"][data-react-props]').attr('data-react-props');
+      const data = selectOne('div[data-react-class="SearchApp"][data-react-props]', parseDocument(body))?.attribs['data-react-props'];
 
       if (!data) {
         throw 'no data found';

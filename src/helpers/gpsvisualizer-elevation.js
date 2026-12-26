@@ -1,5 +1,6 @@
 const got = require('got');
-const cheerio = require('cheerio');
+const {parseDocument} = require('htmlparser2');
+const {selectOne} = require('css-select');
 const FormData = require('form-data');
 const Crypto = require('crypto');
 const NodeCache = require('node-cache');
@@ -37,14 +38,7 @@ module.exports = async (gpx_string) => {
       body: form,
     });
 
-    const $ = cheerio.load(body);
-    const link = $('a[href^="/download/convert/"]');
-
-    if (!link || !link.length) {
-      throw 'can not fetch elevation link';
-    }
-
-    const href = link.attr('href');
+    const href = selectOne('a[href^="/download/convert/"]', parseDocument(body))?.attribs.href;
 
     if (!href) {
       throw 'can not fetch elevation link';

@@ -1,4 +1,4 @@
-const DOMParser = require('xmldom').DOMParser;
+const DOMParser = require('@xmldom/xmldom').DOMParser;
 const toGeoJSON = require('@tmcw/togeojson');
 const yauzl = require('yauzl');
 const {promisify} = require('util');
