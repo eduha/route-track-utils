@@ -31,14 +31,14 @@ const importTrack = (service, hint, parse) => async link => {
       const status = e.response?.statusCode;
 
       if ([401, 403, 429, 503].includes(status)) {
-        throw new ImportError(`${service} не отдаёт страницу автоматическим запросам (ответ ${status}). ${hint}`, 502);
+        throw new ImportError(`${service} не отдаёт страницу автоматическим запросам (ответ ${status}). ${hint}`, 422);
       }
 
       if ([404, 410].includes(status)) {
         throw new ImportError(`${service}: страница не найдена. Проверьте ссылку.`, 404);
       }
 
-      throw new ImportError(`${service} не отвечает (${status || e.code}). Попробуйте позже. ${hint}`, 502);
+      throw new ImportError(`${service} не отвечает (${status || e.code}). Попробуйте позже. ${hint}`, 422);
     }
 
     throw new ImportError(`${service}: на странице нет данных трека. ${hint}`, 422);

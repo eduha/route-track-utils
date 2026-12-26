@@ -86,12 +86,12 @@ test('Strava: прежний формат страницы разбираетс�
 
 test('AllTrails: защита от ботов', async () => {
   routes = {'www.alltrails.com/explore/map/x': [403, fixture('datadome-challenge.html')]};
-  assertError(await importUrl('alltrails', 'https://www.alltrails.com/explore/map/x'), 502, /^AllTrails не отдаёт страницу.*403.*GPX/);
+  assertError(await importUrl('alltrails', 'https://www.alltrails.com/explore/map/x'), 422, /^AllTrails не отдаёт страницу.*403.*GPX/);
 });
 
 test('Wikiloc: защита от ботов', async () => {
   routes = {'www.wikiloc.com/cycling-trails/x-1': [403, fixture('cloudflare-challenge.html')]};
-  assertError(await importUrl('wikiloc', 'https://www.wikiloc.com/cycling-trails/x-1'), 502, /^Wikiloc не отдаёт страницу.*403.*GPX/);
+  assertError(await importUrl('wikiloc', 'https://www.wikiloc.com/cycling-trails/x-1'), 422, /^Wikiloc не отдаёт страницу.*403.*GPX/);
 });
 
 test('Страница без трека, 404 и чужая ссылка', async () => {
@@ -127,7 +127,7 @@ test('GPSVisualizer: высоты попадают в трек', async () => {
 test('GPSVisualizer: сбой сервиса', async () => {
   routes = {'www.gpsvisualizer.com/convert?output_elevation': [403, fixture('cloudflare-challenge.html')]};
   const response = await elevation('_p~iF~ps|U_mqNvxq`@');
-  assert.strictEqual(response.status, 502);
+  assert.strictEqual(response.status, 422);
   assert.strictEqual(response.headers.get('content-disposition'), null);
   assert.match(await response.text(), /GPSVisualizer/);
 });

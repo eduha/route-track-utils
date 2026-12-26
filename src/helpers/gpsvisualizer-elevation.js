@@ -54,6 +54,6 @@ module.exports = async (gpx_string) => {
   catch (e) {
     console.error(e);
 
-    throw new ImportError('Не удалось получить высоты от GPSVisualizer. Попробуйте позже.', 502);
+    throw new ImportError('Не удалось получить высоты от GPSVisualizer. Попробуйте позже.', 422);
   }
 };
