@@ -5,6 +5,29 @@ const turf = require('@turf/turf');
 const geoJSON = require('../../helpers/geojson');
 const writeAs = require('../../helpers/writeas');
 
+async function readSecret(name) {
+  const client = new SecretManagerServiceClient();
+  const [secret] = await client.accessSecretVersion({name: `projects/track-utils/secrets/${name}/versions/latest`});
+  return Buffer.from(secret.payload.data).toString().trim();
+}
+
+async function postToSite(path, json) {
+  const headers = {};
+
+  try {
+    headers.authorization = `Bearer ${await readSecret('RANDONNEURS_WEBHOOK_SECRET')}`;
+  }
+  catch (e) {
+    console.error('Failed to read webhook secret:', e.message);
+  }
+
+  await got.post(`https://www.randonneurs.kz/api/webhook/${path}`, {
+    json,
+    headers,
+    timeout: {request: 10000},
+  });
+}
+
 module.exports = async (req, res) => {
   try {
     if (req.method === 'POST') {
@@ -16,9 +39,7 @@ module.exports = async (req, res) => {
       }
 
       try {
-        const client = new SecretManagerServiceClient();
-        const [secret] = await client.accessSecretVersion({name: `projects/track-utils/secrets/RANDONNEURS_BOT_TOKEN/versions/latest`});
-        token = Buffer.from(secret.payload.data).toString();
+        token = await readSecret('RANDONNEURS_BOT_TOKEN');
       }
       catch (e) {
         console.error(e);
@@ -42,18 +63,15 @@ module.exports = async (req, res) => {
           }
 
           try {
-            await got.post(`https://www.randonneurs.kz/api/webhook/telegram-new-member`, {
-              json: {
-                chatId,
-                messageId,
-                user: {
-                  id: String(member.id),
-                  firstName: member.first_name || '',
-                  lastName: member.last_name || '',
-                  username: member.username || '',
-                },
+            await postToSite('telegram-new-member', {
+              chatId,
+              messageId,
+              user: {
+                id: String(member.id),
+                firstName: member.first_name || '',
+                lastName: member.last_name || '',
+                username: member.username || '',
               },
-              timeout: {request: 10000},
             });
           }
           catch (e) {
@@ -169,10 +187,7 @@ module.exports = async (req, res) => {
         }
 
         try {
-          await got.post('https://www.randonneurs.kz/api/webhook/telegram-whois', {
-            json: payload,
-            timeout: {request: 10000},
-          });
+          await postToSite('telegram-whois', payload);
         }
         catch (e) {
           console.error('Failed to forward whois:', e.message);
@@ -182,13 +197,10 @@ module.exports = async (req, res) => {
       if (message?.chat?.type === 'private' &&
           message?.text?.includes?.('t.me/c/')) {
         try {
-          await got.post('https://www.randonneurs.kz/api/webhook/telegram-whois', {
-            json: {
-              chatId: String(message.chat.id),
-              messageId: message.message_id,
-              messageLink: message.text.trim(),
-            },
-            timeout: {request: 10000},
+          await postToSite('telegram-whois', {
+            chatId: String(message.chat.id),
+            messageId: message.message_id,
+            messageLink: message.text.trim(),
           });
         }
         catch (e) {
