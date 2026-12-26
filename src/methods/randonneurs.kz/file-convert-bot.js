@@ -82,6 +82,36 @@ module.exports = async (req, res) => {
         return res.sendStatus(200);
       }
 
+      if (message?.left_chat_member) {
+        const member = message.left_chat_member;
+        const fromId = message.from?.id;
+
+        if (member.is_bot) {
+          console.log(`left_chat_member: skip bot ${member.id}`);
+        }
+        else if (member.id !== fromId) {
+          console.log(`left_chat_member: skip member ${member.id}, removed by ${fromId}`);
+        }
+        else {
+          try {
+            await postToSite('telegram-left-member', {
+              chatId: String(message.chat?.id),
+              user: {
+                id: String(member.id),
+                firstName: member.first_name || '',
+                lastName: member.last_name || '',
+                username: member.username || '',
+              },
+            });
+          }
+          catch (e) {
+            console.error('Failed to forward left member:', e.message);
+          }
+        }
+
+        return res.sendStatus(200);
+      }
+
       if (token && message?.text?.trim?.()?.indexOf?.('/chatid') === 0) {
         return res.send({
           method: 'sendMessage',
